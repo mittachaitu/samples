@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: identity-sa
+      containers:
+      - name: my-container
+        image: azstortest.azurecr.io/mittas/python-read:latest
+        imagePullPolicy: Always
+        env:
+        - name: CLIENT_ID
+          value: "2a2c49a8-ca0b-455c-88ea-f150bebbd5e7"

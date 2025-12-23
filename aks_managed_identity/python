@@ -1,0 +1,25 @@
+from azure.identity import ManagedIdentityCredential
+from azure.storage.blob import BlobServiceClient
+import os
+
+# The account URL for your Azure Blob Storage
+account_url = "https://mittassaaccount.blob.core.windows.net"
+container_name = "dataset"
+blob_name =  "blobdata.txt"
+
+client_id = os.getenv("CLIENT_ID")
+print(f"Using CLIENT_ID: {client_id}")
+# Use the ManagedIdentityCredential to authenticate with Azure
+credential = ManagedIdentityCredential(client_id=client_id)
+
+# Initialize BlobServiceClient using the managed identity credential
+blob_service_client = BlobServiceClient(account_url=account_url, credential=credential)
+container_client = blob_service_client.get_container_client(container_name)
+blob_client = container_client.get_blob_client(blob_name)
+
+# Download the blob to a local file
+with open(f"downloaded_{blob_name}", "wb") as download_file:
+    download = blob_client.download_blob()
+    download.readinto(download_file)
+
+print(f"Blob {blob_name} downloaded successfully.")
